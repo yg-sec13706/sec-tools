@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e12">
+<title>简历 · 三层</title>
+<style>
+  :root{
+    --bg:#0b0e12; --ink:#e9edf2; --muted:#8d97a3; --line:#1e2630;
+    --panel:#121821; --accent:#12d6b6; --dim:#5a6673;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75; -webkit-font-smoothing:antialiased;
+    padding-bottom:20vh;
+  }
+  /* 过场遮罩 */
+  .veil{
+    position:fixed; inset:0; background:var(--bg); z-index:90;
+    opacity:0; pointer-events:none; transition:opacity .18s ease;
+  }
+  .veil.on{opacity:1}
+  .veil::after{
+    content:""; position:absolute; left:50%; top:50%; width:26px; height:2px;
+    margin:-1px 0 0 -13px; background:var(--accent); opacity:.8;
+  }
+
+  .act{max-width:720px; margin:0 auto; padding:76px 24px 40px; position:relative}
+  .act + .act{border-top:1px solid var(--line)}
+  .kicker{
+    font-size:12px; letter-spacing:3px; color:var(--accent);
+    display:flex; align-items:center; gap:10px; margin-bottom:30px;
+  }
+  .kicker::after{content:""; flex:1; height:1px; background:var(--line)}
+
+  h1{
+    font-size:31px; line-height:1.45; margin:0 0 26px; font-weight:700;
+    letter-spacing:-.6px;
+  }
+  h1 em{font-style:normal; color:var(--accent)}
+  .meta{font-size:14px; color:var(--muted); margin:0 0 6px}
+  .role{
+    display:inline-block; margin-top:18px; font-size:14px; color:var(--ink);
+    border:1px solid var(--line); background:var(--panel);
+    border-radius:99px; padding:6px 16px;
+  }
+  .role b{color:var(--accent); font-weight:600}
+
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin:38px 0 12px}
+  .chip{
+    font-size:13.5px; color:var(--ink); text-decoration:none;
+    border:1px solid var(--line); background:var(--panel);
+    border-radius:10px; padding:10px 14px; transition:.2s; cursor:pointer;
+  }
+  .chip:hover,.chip:active{border-color:var(--accent); color:var(--accent)}
+  .hint{font-size:12.5px; color:var(--dim); margin-top:26px; letter-spacing:.5px}
+
+  /* 幕内渐入 */
+  .rise{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
+  .in .rise{opacity:1; transform:none}
+  .in .rise:nth-child(2){transition-delay:.06s}
+  .in .rise:nth-child(3){transition-delay:.12s}
+  .in .rise:nth-child(4){transition-delay:.18s}
+  .in .rise:nth-child(5){transition-delay:.24s}
+
+  h2{font-size:15px; margin:0 0 14px; color:var(--ink); letter-spacing:.5px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px 20px 16px; margin:0 0 16px;
+  }
+  .card .no{font-size:12px; color:var(--accent); letter-spacing:2px}
+  .card h3{font-size:17px; margin:6px 0 10px; font-weight:700}
+  .card p{margin:0 0 10px; font-size:15px; color:#c8d0d9}
+  .ev{
+    font-size:13px; color:var(--muted); border-left:2px solid var(--accent);
+    padding-left:11px; margin:12px 0 0;
+  }
+  details{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px}
+  summary{
+    font-size:13px; color:var(--accat,var(--accent)); cursor:pointer; list-style:none;
+    letter-spacing:.5px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋ "}
+  details[open] summary::before{content:"－ "}
+  details p{font-size:13px; color:var(--muted); margin:10px 0 0; line-height:1.75}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+    background:#0a0e13; border:1px solid var(--line); border-radius:5px;
+    padding:1px 6px; color:var(--accent);
+  }
+
+  .flow{margin:18px 0 0; padding:0; list-style:none; counter-reset:s}
+  .flow li{
+    counter-increment:s; position:relative; padding:0 0 18px 38px;
+    font-size:14.5px; color:#c8d0d9;
+  }
+  .flow li::before{
+    content:counter(s,decimal-leading-zero); position:absolute; left:0; top:1px;
+    font-size:11.5px; color:var(--accent); letter-spacing:1px;
+  }
+  .flow li::after{
+    content:""; position:absolute; left:9px; top:22px; bottom:2px; width:1px;
+    background:var(--line);
+  }
+  .flow li:last-child::after{display:none}
+  .flow b{color:var(--ink); font-weight:600}
+
+  .two{display:grid; grid-template-columns:1fr; gap:14px; margin-top:8px}
+  .box{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--panel)}
+  .box h4{margin:0 0 8px; font-size:13px; letter-spacing:1px; color:var(--muted); font-weight:600}
+  .box ul{margin:0; padding-left:18px; font-size:13.5px; color:#c8d0d9}
+  .box li{margin:5px 0}
+  .box.no li{color:#a8988c}
+
+  footer{
+    max-width:720px; margin:0 auto; padding:30px 24px 60px;
+    border-top:1px solid var(--line); color:var(--dim); font-size:12.5px;
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+
+  /* 右侧进度点 */
+  .nav{position:fixed; right:14px; top:50%; transform:translateY(-50%); z-index:80; display:flex; flex-direction:column; gap:14px}
+  .nav button{
+    width:9px; height:9px; padding:0; border-radius:50%; cursor:pointer;
+    border:1px solid #33404d; background:transparent; transition:.25s;
+  }
+  .nav button.on{background:var(--accent); border-color:var(--accent); transform:scale(1.35)}
+  @media (max-width:420px){ .nav{right:9px} }
+
+  @media (prefers-reduced-motion: reduce){
+    .rise{opacity:1; transform:none; transition:none}
+    .veil{display:none}
+    html{scroll-behavior:auto}
+  }
+  @media (min-width:640px){
+    h1{font-size:38px}
+    .two{grid-template-columns:1fr 1fr}
+    .act{padding:100px 40px 50px}
+  }
+</style>
+</head>
+<body>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="三层导航">
+  <button data-go="act1" class="on" aria-label="第一层：一句话"></button>
+  <button data-go="act2" aria-label="第二层：三条证据"></button>
+  <button data-go="act3" aria-label="第三层：怎么做的"></button>
+</nav>
+
+<!-- ========== 01 ========== -->
+<section class="act in" id="act1">
+  <div class="kicker rise">01 · 一句话</div>
+  <h1 class="rise">
+    一家公司的 7 个网址<br>
+    被人拿去开了博彩站，<br>
+    还挂着它的备案号。<br>
+    <em>是我找出来的。</em>
+  </h1>
+  <p class="meta rise">[你的名字] · 南宁职业技术大学 · 汽车电子技术 · 大一</p>
+  <p class="meta rise" style="color:var(--dim)">入学三个月 · 全程自学 · 工具是 AI</p>
+  <div class="rise"><span class="role">目标岗位 · <b>渗透测试工程师（AI 工具方向）</b></span></div>
+
+  <div class="chips rise">
+    <a class="chip" data-go="act2">报告</a>
+    <a class="chip" data-go="act2">工具</a>
+    <a class="chip" data-go="act2">误判</a>
+  </div>
+</section>
+
+<!-- ========== 02 ========== -->
+<section class="act" id="act2">
+  <div class="kicker rise">02 · 三条证据</div>
+
+  <div class="card rise">
+    <div class="no">EVIDENCE 01</div>
+    <h3>一份可查的报告</h3>
+    <p>我查了一家公司的网址，发现 7 个已经不属于它的页面，内容全是博彩，页脚还挂着它的备案号。
+       等于有人拿着它的招牌在做违法生意，出事的时候算它的。</p>
+    <div class="ev">补天提交，编号 <code>QTVA-2026-11473232</code>，平台可查。状态：与既有记录重复（别人先报了）。</div>
+    <details>
+      <summary>技术细节</summary>
+      <p>子域来自证书透明度日志；7 个子域的 A 记录同为 <code>120.27.194.x</code>，主站在另一台机器上；
+         页面标题命中博彩词表；备案号出现在页面底部并被页面引用。判定重复而非无效——说明这类问题平台是收的，我慢了一步。</p>
+    </details>
+  </div>
+
+  <div class="card rise">
+    <div class="no">EVIDENCE 02</div>
+    <h3>一个自建的工具</h3>
+    <p>手动点二十个网址一定会漏，漏的那个往往就是问题。所以我把“看一遍”写成了脚本：
+       给一个域名，自动找出所有入口，并标出哪些入口指向了别处。</p>
+    <div class="ev"><code>check.py</code> 161 行 + <code>recon.py</code> 89 行，纯标准库，不装任何东西。</div>
+    <details>
+      <summary>技术细节</summary>
+      <p>crt.sh 拉子域 → socket 解析并与主站 IP 比对 → urllib 取标题 → 敏感词/入口词匹配 → 输出 JSON 存档。
+         不做端口扫描、不试目录、只发普通 GET。</p>
+    </details>
+  </div>
+
+  <div class="card rise">
+    <div class="no">EVIDENCE 03</div>
+    <h3>一次误判的修正</h3>
+    <p>我让 AI 判断一个页面的三项特征，它回答都没有。逐条核对，三项都与事实相反——
+       不是判断错，是检测手段覆盖不到。看不见，被写成了没有。</p>
+    <p>此后结论只写“<strong>未检测到</strong>”。</p>
+    <div class="ev">同一页面的两次判断：自动结论与人工复核的差异，逐条可查、可复现。</div>
+    <details>
+      <summary>技术细节</summary>
+      <p><b style="color:#c8d0d9">① 推断“无跳转”</b>　未执行 JavaScript，跳转写在脚本内。复核：浏览器打开后跳转可见。</p>
+      <p><b style="color:#c8d0d9">② 推断“无备案号”</b>　只读取响应前 40000 字节，页面实为 50043 字节。复核：完整抓取后备案号可见。</p>
+      <p><b style="color:#c8d0d9">③ 推断“无外链”</b>　只检索 <code>&lt;a&gt;</code> 标签，链接写在 <code>&lt;script&gt;</code> 中。复核：检索脚本内容后外链可见。</p>
+    </details>
+  </div>
+</section>
+
+<!-- ========== 03 ========== -->
+<section class="act" id="act3">
+  <div class="kicker rise">03 · 怎么做的</div>
+
+  <ol class="flow rise">
+    <li><b>定目标</b>　不撒网。先挑“子域多、建站老、IT 外包”的单位。</li>
+    <li><b>要清单</b>　让 AI 从证书日志拉全量子域，我只看结果。</li>
+    <li><b>写脚本</b>　我口述判断标准，AI 写成代码；跑不通就改判据，不改目标。</li>
+    <li><b>出异常</b>　脚本说某页“没问题”，我打开浏览器发现有问题。</li>
+    <li><b>回头改</b>　把“不存在”改成“未检测到”，并补上 JS 渲染复核。</li>
+    <li><b>交报告</b>　站点归属、备案核验、复现流程、带地址栏截图，缺一样都退回。</li>
+  </ol>
+
+  <div class="two rise">
+    <div class="box">
+      <h4>现在能做的</h4>
+      <ul>
+        <li>资产测绘与子域枚举</li>
+        <li>写小工具（Python，纯标准库）</li>
+        <li>用对话驱动 AI 完成重复劳动</li>
+        <li>写得出可复现的报告</li>
+      </ul>
+    </div>
+    <div class="box no">
+      <h4 style="color:#8a7568">还没学的</h4>
+      <ul>
+        <li>Burp / sqlmap 这类成熟工具</li>
+        <li>Web 漏洞的成因与利用链</li>
+        <li>应急响应、安全设备运维</li>
+        <li>CTF 与证书（一个都没有）</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="hint rise" style="margin-top:26px">
+    下一步：大一下用一台百元级 CAN 分析仪，在公开报文数据集上做一次“采帧 → 猜字段 → 伪造一帧”，
+    把汽车电子这个专业真正接到安全上。不碰真实车辆，不碰他人设备。
+  </p>
+</section>
+
+<footer>
+  <span>[你的名字] · 汽车电子技术 · 2026 级</span>
+  <span>2026-12 · 单页 · 无外部依赖</span>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var veil = document.getElementById('veil');
+  var acts = Array.prototype.slice.call(document.querySelectorAll('.act'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.nav button'));
+
+  function go(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(reduce){ el.scrollIntoView(); return; }
+    veil.classList.add('on');
+    setTimeout(function(){
+      el.scrollIntoView({behavior:'auto', block:'start'});
+      veil.classList.remove('on');
+    }, 190);
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]');
+    if(t){ e.preventDefault(); go(t.getAttribute('data-go')); }
+  });
+
+  // 哪一屏在视野里，就把哪一屏点亮
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && en.intersectionRatio > 0.35){
+        var id = en.target.id;
+        acts.forEach(function(a){ a.classList.toggle('in', a.id === id); });
+        dots.forEach(function(d){ d.classList.toggle('on', d.getAttribute('data-go') === id); });
+      }
+    });
+  }, {threshold:[0.35, 0.6]});
+  acts.forEach(function(a){ io.observe(a); });
+})();
+</script>
+</body>
+</html>
